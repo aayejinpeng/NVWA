@@ -26,7 +26,7 @@ void smoothquant01(float* A, int8_t* B, float* B_scale, float* output, int M, in
         int8_t* q_row_A = &w8a8matmul_smoothquant01_qA[i * K];
 
         size_t avl, vl;
-        size_t vl_0 = __riscv_vsetvl_e32m4(N);
+        size_t vl_0 = __riscv_vsetvl_e32m4(K);
         vl = vl_0;
         // 第一步，求per_token的最大值
         vfloat32m4_t tmp = __riscv_vfmv_v_f_f32m4(0.0f, vl_0);
@@ -49,7 +49,7 @@ void smoothquant01(float* A, int8_t* B, float* B_scale, float* output, int M, in
                 //     printf("%f ", tmp_f[ii]);
                 // }
                 // printf("\n");
-            tmp = __riscv_vfmax_vv_f32m4(tmp, vfabs, vl);
+            tmp = __riscv_vfmax_vv_f32m4_tu(tmp, tmp, vfabs, vl);
                 // //输出tmp
                 // printf("tmp\n");
                 // __riscv_vse32_v_f32m4(&tmp_f, tmp, vl);

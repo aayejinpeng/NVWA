@@ -25,7 +25,7 @@ void smoothquantO1_stage1_getscale(float* A, float* scale, int M,int K)
             vl = __riscv_vsetvl_e32m4(avl);
             vfloat32m4_t v_x   = __riscv_vle32_v_f32m4(&row_A[j], vl);
             vfloat32m4_t vfabs = __riscv_vfabs_v_f32m4(v_x, vl);
-            tmp = __riscv_vfmax_vv_f32m4(tmp, vfabs, vl);
+            tmp = __riscv_vfmax_vv_f32m4_tu(tmp, tmp, vfabs, vl);
         }
         vfloat32m1_t tmp_m1_max = __riscv_vfmv_v_f_f32m1(0.0f, vl_0);
         tmp_m1_max = __riscv_vfredmax_vs_f32m4_f32m1(tmp, tmp_m1_max, vl_0);

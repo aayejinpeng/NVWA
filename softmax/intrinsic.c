@@ -79,7 +79,7 @@ void softmax(float* x, float* y, void* bitmask_ptr, int M, int N)
             vbool8_t mask = __riscv_vlm_v_b8((uint8_t*)(bitmask_ptr + (i * N + j)/8), vl);
             // mask[i] ? op2[i] : op1[i]
             vec = __riscv_vmerge_vvm_f32m4(__riscv_vfmv_v_f_f32m4(-INFINITY, vl), vec, mask, vl);
-            max_vec = __riscv_vfmax_vv_f32m4(max_vec, vec, vl);
+            max_vec = __riscv_vfmax_vv_f32m4_tu(max_vec, max_vec, vec, vl);
         }
         max_val = __riscv_vfmv_f_s_f32m1_f32(__riscv_vfredmax_vs_f32m4_f32m1(max_vec, __riscv_vfmv_v_f_f32m1(-INFINITY, vl_0), vl_0));
         // 第二步：计算指数和求和
@@ -103,7 +103,7 @@ void softmax(float* x, float* y, void* bitmask_ptr, int M, int N)
             __riscv_vse32_v_f32m4(&row_y[j], exp_vec, vl);
             
             // 向量求和
-            sumexp_vec = __riscv_vfadd_vv_f32m4(sumexp_vec, exp_vec, vl);
+            sumexp_vec = __riscv_vfadd_vv_f32m4_tu(sumexp_vec, sumexp_vec, exp_vec, vl);
         }
         sum_exp = __riscv_vfmv_f_s_f32m1_f32(__riscv_vfredusum_vs_f32m4_f32m1(sumexp_vec, __riscv_vfmv_v_f_f32m1(0.0f, vl_0), vl_0));
         
