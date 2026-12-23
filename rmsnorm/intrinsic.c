@@ -21,7 +21,7 @@ void RMSnorm(float* input, float* output, float* per_channle_scale, float rms_ep
                 vl = __riscv_vsetvl_e32m4(avl);
                 vfloat32m4_t vec = __riscv_vle32_v_f32m4(&input[b * seq_len * hidden_dim + j * hidden_dim + h], vl);
                 vfloat32m4_t vec_2 = __riscv_vfmul_vv_f32m4(vec, vec, vl);
-                sum_vec = __riscv_vfadd_vv_f32m4(sum_vec, vec_2, vl);
+                sum_vec = __riscv_vfadd_vv_f32m4_tu(sum_vec, sum_vec, vec_2, vl);
             }
             sum = __riscv_vfmv_f_s_f32m1_f32(__riscv_vfredusum_vs_f32m4_f32m1(sum_vec, __riscv_vfmv_v_f_f32m1(0.0f, vl_0), vl_0));
             float rms = 1.0 / sqrt(sum / hidden_dim + rms_epsilon);

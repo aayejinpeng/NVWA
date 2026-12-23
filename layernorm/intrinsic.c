@@ -20,7 +20,7 @@ void LayerNorm(float* input, float* output, float* per_channle_scale, float rms_
             for (int h = 0, avl = hidden_dim; avl > 0; h += vl, avl -= vl) {
                 vl = __riscv_vsetvl_e32m4(avl);
                 vfloat32m4_t vec = __riscv_vle32_v_f32m4(&input[b * seq_len * hidden_dim + j * hidden_dim + h], vl);
-                sum_vec = __riscv_vfadd_vv_f32m4(sum_vec, vec, vl);
+                sum_vec = __riscv_vfadd_vv_f32m4_tu(sum_vec, sum_vec, vec, vl);
             }
             sum = __riscv_vfmv_f_s_f32m1_f32(__riscv_vfredusum_vs_f32m4_f32m1(sum_vec, __riscv_vfmv_v_f_f32m1(0.0f, vl_0), vl_0));
             float mean = sum / hidden_dim;
@@ -32,7 +32,7 @@ void LayerNorm(float* input, float* output, float* per_channle_scale, float rms_
                 vl = __riscv_vsetvl_e32m4(avl);
                 vfloat32m4_t vec = __riscv_vle32_v_f32m4(&input[b * seq_len * hidden_dim + j * hidden_dim + h], vl);
                 vfloat32m4_t diff = __riscv_vfsub_vv_f32m4(vec, mean_vec, vl);
-                var_vec = __riscv_vfadd_vv_f32m4(var_vec, __riscv_vfmul_vv_f32m4(diff, diff, vl), vl);
+                var_vec = __riscv_vfadd_vv_f32m4_tu(var_vec, var_vec, __riscv_vfmul_vv_f32m4(diff, diff, vl), vl);
             }
             variance = __riscv_vfmv_f_s_f32m1_f32(__riscv_vfredusum_vs_f32m4_f32m1(var_vec, __riscv_vfmv_v_f_f32m1(0.0f, vl_0), vl_0));
             variance /= hidden_dim;
